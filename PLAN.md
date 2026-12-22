@@ -204,7 +204,7 @@ spend_tool/
 | # | status | deliverable | verification |
 |---|---|---|---|
 | P0 | ✅ done | git, `.gitignore`, scaffolding, README | `git status` clean, `data/` ignored |
-| P1 | | parser + `python -m spendtool inspect data/` | pytest: 77 rows, 76 debits = 1419.33, credit 1922.59, balance row excluded |
+| P1 | ✅ done | parser + `python -m spendtool inspect data/` | pytest: 77 rows, 76 debits = 1419.33, credit 1922.59, balance row excluded |
 | P2 | | rules store + normalization + `compute_analysis` | pytest: fixture rules → expected totals; first-match-wins; override precedence; budget math |
 | P3 | | Flask API implementing the §5 contract | pytest via Flask test client; every `GET /api/analysis` reparses |
 | P4 | | UI core: Dashboard, Transactions, Review, Rules + vendor Chart.js | manual pass on the real statement |

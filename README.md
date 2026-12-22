@@ -40,12 +40,24 @@ python run.py                 # http://127.0.0.1:5000
 pytest
 ```
 
+## CLI
+
+Parse statements straight from the terminal and check the parse against the
+figures printed on the statement itself:
+
+```bash
+python -m spendtool inspect data/               # summary + reconciliation
+python -m spendtool inspect data/ --transactions  # every row
+```
+
+Exits non-zero if any reconciliation check mismatches.
+
 ## Status
 
 See [PLAN.md](PLAN.md) for the full design and the phase checklist.
 
 - [x] P0 — repo scaffolding, git, gitignore
-- [ ] P1 — statement parser
+- [x] P1 — statement parser
 - [ ] P2 — rule database + analysis engine
 - [ ] P3 — HTTP API
 - [ ] P4 — UI core
