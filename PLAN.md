@@ -63,6 +63,12 @@ re-runs the full pipeline — there is nothing stale to invalidate.
   new balance, statement date) is parsed from page 1 for reconciliation.
 - Known limitation: descriptions are truncated by the PDF itself
   (`SQ *PERKY BLENDERS COF`), so rules support `contains`/regex, not just equality.
+- The seed statement's page 2 embeds 3 inline images; pdfminer's stock
+  `get_inline_data` reads them byte-by-byte (7.5s per full parse).
+  `parsing.py` patches it with a `bytes.find`-based reader that falls back to
+  the original if the terminator is not in the current content stream →
+  ~0.9s per full parse. This is a speed fix, not a cache: every request still
+  reparses from scratch.
 
 Expected parse of the seed statement: **77 rows, 76 debits summing to 1419.33,
 one credit of 1922.59, balance row excluded.**
@@ -210,7 +216,7 @@ spend_tool/
 | P0 | ✅ done | git, `.gitignore`, scaffolding, README | `git status` clean, `data/` ignored |
 | P1 | ✅ done | parser + `python -m spendtool inspect data/` | pytest: 77 rows, 76 debits = 1419.33, credit 1922.59, balance row excluded |
 | P2 | ✅ done | rules store + normalization + `compute_analysis` | pytest: fixture rules → expected totals; first-match-wins; override precedence; budget math |
-| P3 | | Flask API implementing the §5 contract | pytest via Flask test client; every `GET /api/analysis` reparses |
+| P3 | ✅ done | Flask API implementing the §5 contract | pytest via Flask test client; every `GET /api/analysis` reparses |
 | P4 | | UI core: Dashboard, Transactions, Review, Rules + vendor Chart.js | manual pass on the real statement |
 | P5 | | extras: CSV, budgets, subscriptions, dry-run, reconciliation, upload | pytest + manual |
 | P6 | | polish, README usage docs | full `pytest` + clean `git log` |

@@ -7,6 +7,32 @@ from hashlib import sha1
 from pathlib import Path
 
 import pdfplumber
+from pdfminer.pdfinterp import PDFContentParser
+
+_ORIGINAL_GET_INLINE_DATA = PDFContentParser.get_inline_data
+
+
+def _fast_get_inline_data(self, pos: int, target: bytes = b"EI") -> tuple[int, bytes]:
+    self.seek(pos)
+    raw = self.fp.read()
+    idx = 0
+    while True:
+        idx = raw.find(target, idx)
+        if idx < 0:
+            self.seek(pos)
+            return _ORIGINAL_GET_INLINE_DATA(self, pos, target)
+        end = idx + len(target)
+        if end < len(raw) and raw[end : end + 1].isspace():
+            break
+        idx += 1
+    data = re.sub(rb"(\x0d\x0a|[\x0d\x0a])$", b"", raw[:idx])
+    self.buf = raw[end + 1 :]
+    self.bufpos = pos + end + 1
+    self.charpos = 0
+    return (pos, data)
+
+
+PDFContentParser.get_inline_data = _fast_get_inline_data
 
 CARD_ENDING = (0, 80)
 TXN_DATE = (80, 180)
