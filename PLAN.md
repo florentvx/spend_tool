@@ -28,7 +28,8 @@ data/*.pdf ──┐
 data/rules.json ─────────────────────────────────────┴─► compute_analysis() ─► JSON ─► UI
 ```
 
-`compute_analysis(transactions, rules)` is a pure function. Every
+`compute_analysis(transactions, rules, date_from=None, date_to=None,
+statements=())` is a pure function. Every
 `GET /api/analysis` re-parses the PDFs and re-applies the rules from scratch.
 No analysis output is ever written to disk or memory. Only two sources of
 truth exist: `data/*.pdf` and `data/rules.json`.
@@ -111,6 +112,9 @@ one credit of 1922.59, balance row excluded.**
   `previous − payments + new = new balance`. Divergence → red banner.
 - **Sign convention:** spend = debits only; payments/credits are reported
   separately in `totals.payments` so they never pollute category totals.
+  Refunds (credits that are not payments) go to `totals.refunds`; the
+  `debits_vs_new_transactions` reconciliation compares debits *net of refunds*
+  against the printed *New transactions* figure.
 
 ### Bucketing decisions
 
@@ -126,7 +130,7 @@ one credit of 1922.59, balance row excluded.**
 ```json
 {
   "period": {"from": "2026-11-01", "to": "2026-12-31", "months": 2},
-  "totals": {"spend": 1419.33, "payments": 1922.59, "transaction_count": 77},
+  "totals": {"spend": 1419.33, "payments": 1922.59, "refunds": 0, "transaction_count": 77},
   "reconciliation": [
     {"check": "debits_vs_new_transactions", "expected": 1419.33, "actual": 1419.33, "ok": true},
     {"check": "credits_vs_payments_received", "expected": 1922.59, "actual": 1922.59, "ok": true},
@@ -205,7 +209,7 @@ spend_tool/
 |---|---|---|---|
 | P0 | ✅ done | git, `.gitignore`, scaffolding, README | `git status` clean, `data/` ignored |
 | P1 | ✅ done | parser + `python -m spendtool inspect data/` | pytest: 77 rows, 76 debits = 1419.33, credit 1922.59, balance row excluded |
-| P2 | | rules store + normalization + `compute_analysis` | pytest: fixture rules → expected totals; first-match-wins; override precedence; budget math |
+| P2 | ✅ done | rules store + normalization + `compute_analysis` | pytest: fixture rules → expected totals; first-match-wins; override precedence; budget math |
 | P3 | | Flask API implementing the §5 contract | pytest via Flask test client; every `GET /api/analysis` reparses |
 | P4 | | UI core: Dashboard, Transactions, Review, Rules + vendor Chart.js | manual pass on the real statement |
 | P5 | | extras: CSV, budgets, subscriptions, dry-run, reconciliation, upload | pytest + manual |
